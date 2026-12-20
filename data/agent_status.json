@@ -1,11 +1,11 @@
 {
-  "timestamp": "2026-12-20 20:25:45",
+  "timestamp": "2026-12-20 20:31:03",
   "ocr_agent": {
     "status": "DURDU",
-    "son_log_saniye": 6687272
+    "son_log_saniye": 6687590
   },
   "mt5_agent": {
     "status": "AKTIF",
-    "son_log_saniye": 9
+    "son_log_saniye": 25
   }
 }
