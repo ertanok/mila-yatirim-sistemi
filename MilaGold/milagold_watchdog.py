@@ -21,6 +21,13 @@ AGENT_LOG_TIMEOUT     = 60    # saniye - bu kadar log gelmezse donmus say
 SIGNAL_STALE_MINUTES  = 10    # dakika - signal.json bu kadar eskiyse Signal GPT donmus
 RESTART_COOLDOWN      = 1800  # saniye (30dk) - ayni agent icin restart araligi
 
+# 4 Ekim 2026: SignalGPT (Vercel) bot korumasi otomasyon tarayicisini reddediyor
+# ("Failed to verify your browser, Code 22") - OCR yolu calismiyor. False iken
+# Watchdog OCR agent'i IZLEMEZ ve YENIDEN BASLATMAZ (signal.json kontrolu dahil).
+# MT5 agent / MT5 terminal kontrolleri ETKILENMEZ. Resmi kanal ya da cozum
+# bulununca True yapilir.
+OCR_IZLEME_AKTIF      = False
+
 # 17/07/2026: reboot sonrasi Watchdog, resmi Task Scheduler gorevleri (OCR/MT5
 # Agent LogonTrigger) henuz ayaga kalkmadan "donmus agent" saniyor ve kendi
 # kopyasini baslatiyor - resmi gorevle yarisip ayni MT5 hesabini/pozisyonu
@@ -167,6 +174,8 @@ def restart_agent(script_name, label, window_title, agent_key, neden=""):
 # ─── KONTROL 1: OCR agent log ───────────────────────────────────────────────
 
 def kontrol_ocr_agent():
+    if not OCR_IZLEME_AKTIF:
+        return
     ocr_last = get_last_log_time(OCR_LOG)
     if ocr_last is None:
         log("[OCR] Log dosyasi yok -> baslatiliyor")
@@ -201,6 +210,8 @@ def kontrol_mt5_agent():
 # ─── KONTROL 3: signal.json tazelik ─────────────────────────────────────────
 
 def kontrol_signal_json():
+    if not OCR_IZLEME_AKTIF:
+        return
     if not os.path.exists(SIGNAL_JSON):
         log("[signal.json] Dosya yok")
         return
@@ -269,6 +280,8 @@ def main():
     log("=" * 55)
     log("MilaGold Watchdog v2 basliyor...")
     log(f"Check: {CHECK_INTERVAL}sn | Agent timeout: {AGENT_LOG_TIMEOUT}sn | Signal stale: {SIGNAL_STALE_MINUTES}dk")
+    if not OCR_IZLEME_AKTIF:
+        log("OCR izleme KAPALI (OCR_IZLEME_AKTIF=False) - OCR agent izlenmiyor/baslatilmiyor.")
     log("=" * 55)
     telegram_bildir("[MilaGold Watchdog] Watchdog v2 baslatildi.")
     startup_cleanup()

@@ -24,7 +24,7 @@ except ImportError:
 GITHUB_USER   = "ertanok"
 GITHUB_REPO   = "mila-yatirim-sistemi"
 GITHUB_BRANCH = "main"
-SYNC_INTERVAL = 120  # saniye
+SYNC_INTERVAL = 300  # saniye (3 Ekim 2026: 120 -> 300)
 
 BASE_DIR     = r"C:\MilaYatirim\mila-yatirim-sistemi\MilaGold"
 TM_DIR       = r"C:\MilaYatirim\mila-yatirim-sistemi\TersMuhendislik"

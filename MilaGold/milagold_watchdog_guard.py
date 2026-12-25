@@ -63,6 +63,16 @@ def agent_baslat(window_title, script_name):
     )
     subprocess.Popen(cmd, shell=True, cwd=MILAGOLD_DIR)
 
+def gorev_baslat(task_name, window_title, script_name):
+    """Zamanlanmis gorevi calistirir (3 Ekim 2026). Gorev zaten calisiyorsa zamanlayici
+    ikinci kopya ACMAZ (MultipleInstances=IgnoreNew) - acilistaki guard/boot-gorevi
+    yarisinda cift kopya olusmaz. schtasks basarisiz olursa eski yola (cmd penceresi) duser."""
+    r = subprocess.run(["schtasks", "/run", "/tn", task_name], capture_output=True, text=True)
+    if r.returncode == 0:
+        return
+    log(f"  schtasks /run basarisiz (kod={r.returncode}): {(r.stderr or r.stdout).strip()} - cmd penceresiyle baslatiliyor")
+    agent_baslat(window_title, script_name)
+
 
 def main():
     # --- Watchdog kontrolu ---
@@ -71,7 +81,7 @@ def main():
         log(f"[Watchdog] OK | PID: {', '.join(str(p) for p in pids)}")
     else:
         log("[Watchdog] Bulunamadi — yeniden baslatiliyor")
-        agent_baslat("MilaGold Watchdog", WATCHDOG_SCRIPT)
+        gorev_baslat("MilaGold Watchdog", "MilaGold Watchdog", WATCHDOG_SCRIPT)
         log("[Watchdog] Yeniden baslatildi")
         telegram_bildir("[MilaGold Guard] Watchdog durmus, yeniden baslatildi.")
 
@@ -81,7 +91,7 @@ def main():
         log(f"[Sync Agent] OK | PID: {', '.join(str(p) for p in pids)}")
     else:
         log("[Sync Agent] Bulunamadi — yeniden baslatiliyor")
-        agent_baslat("MilaGold - Sync Agent", SYNC_SCRIPT)
+        gorev_baslat("MilaGold - Sync Agent", "MilaGold - Sync Agent", SYNC_SCRIPT)
         log("[Sync Agent] Yeniden baslatildi")
         telegram_bildir("[MilaGold Guard] Sync Agent durmus, yeniden baslatildi.")
 
